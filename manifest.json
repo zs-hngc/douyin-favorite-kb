@@ -1,0 +1,51 @@
+{
+  "manifest_version": 3,
+  "name": "抖音收藏 · 本地知识库",
+  "short_name": "抖音收藏入库",
+  "version": "2.3.0",
+  "description": "在你主动收藏抖音视频时整理为结构化知识条目，默认纯本地；可补充字幕/文案做科普向深度整理，支持自选配置 API、一键导入收藏夹、按收藏时间分级与批量删除。Key 只存本机，不下载视频。",
+  "minimum_chrome_version": "114",
+  "permissions": [
+    "storage",
+    "tabs"
+  ],
+  "optional_host_permissions": [
+    "https://*/*"
+  ],
+  "background": {
+    "service_worker": "src/background/service-worker.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.douyin.com/*"
+      ],
+      "js": [
+        "src/shared/protocol-shim.js",
+        "src/content/selectors.js",
+        "src/content/extractor.js",
+        "src/content/summarize.js",
+        "src/content/collector.js",
+        "src/content/main.js"
+      ],
+      "run_at": "document_idle",
+      "all_frames": false
+    }
+  ],
+  "action": {
+    "default_popup": "src/popup/index.html",
+    "default_title": "抖音收藏 · 本地知识库",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "options_page": "src/dashboard/index.html",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}

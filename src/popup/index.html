@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>抖音收藏 · 本地知识库</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="hd">
+    <div class="logo">✦</div>
+    <div>
+      <div class="name">抖音收藏 · 本地知识库</div>
+      <div class="sub">只处理你主动收藏的视频</div>
+    </div>
+  </div>
+
+  <div class="row switch-row">
+    <label class="switch">
+      <input type="checkbox" id="enabled">
+      <span class="track"></span>
+      <span class="label">启用采集</span>
+    </label>
+    <span class="count" id="total">—</span>
+  </div>
+
+  <div class="section-title">最近收藏</div>
+  <div id="recent" class="recent"></div>
+
+  <button id="openDashboard" class="primary">打开知识库管理台</button>
+  <div class="foot"><span id="status">本地存储 · 零外发 · 不读 Cookie</span></div>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

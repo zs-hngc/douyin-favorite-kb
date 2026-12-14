@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>抖音收藏 · 本地知识库管理台</title>
+  <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-mark">✦</span><span>抖音收藏知识库</span></div>
+    <div class="side-note">数据默认仅存本机扩展源<br>AI 增强需你显式配置后才会外发</div>
+
+    <div class="side-title">视图</div>
+    <nav id="nav">
+      <button class="nav-item active" data-view="all">全部条目 <span id="navAll">0</span></button>
+      <button class="nav-item" data-view="low">信息不全 <span id="navLow">0</span></button>
+      <button class="nav-item" data-view="edited">已手动补全 <span id="navEdited">0</span></button>
+    </nav>
+
+    <div class="side-title">时间分级（按收藏时间）</div>
+    <nav id="timeNav">
+      <button class="nav-item" data-bucket="today">今天 <span id="timeToday">0</span></button>
+      <button class="nav-item" data-bucket="week">近 7 天 <span id="timeWeek">0</span></button>
+      <button class="nav-item" data-bucket="month">近 30 天 <span id="timeMonth">0</span></button>
+      <button class="nav-item" data-bucket="older">更早 <span id="timeOlder">0</span></button>
+      <button class="nav-item" data-bucket="unknown">时间未知 <span id="timeUnknown">0</span></button>
+    </nav>
+
+    <div class="side-title">标签</div>
+    <div id="tagList" class="tag-list"></div>
+
+    <div class="side-title">工具</div>
+    <nav id="toolNav">
+      <button class="nav-item" data-tool="collections">收藏夹一键导入</button>
+      <button class="nav-item" data-tool="settings">API 与增强设置</button>
+    </nav>
+
+    <div class="side-bottom">
+      <button id="btnImport" class="ghost">导入 JSON</button>
+      <button id="btnExportJson" class="ghost">导出 JSON</button>
+      <button id="btnExportMd" class="ghost">导出 Markdown</button>
+      <input type="file" id="importFile" accept="application/json,.json" hidden>
+      <div class="side-foot">chrome-extension:// 本地存储</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <!-- 视图：知识库 -->
+    <section id="viewLibrary">
+      <header class="topbar">
+        <input id="search" class="search" placeholder="搜索标题 / 作者 / 标签 / 笔记 / 原链接…">
+        <button id="btnDiagnose" class="ghost">诊断</button>
+        <span id="summary" class="summary"></span>
+      </header>
+      <div id="bulkBar" class="bulk-bar">
+        <label class="bulk-check"><input type="checkbox" id="chkSelectAllFiltered"> 全选当前结果</label>
+        <button id="btnSelectInverse" class="ghost">反选</button>
+        <button id="btnSelectClear" class="ghost">清空选择</button>
+        <span id="backendStatus" class="backend-status"></span>
+        <span id="bulkCount" class="bulk-count">已选 0 条</span>
+        <button id="btnBulkDelete" class="bulk-delete" disabled>删除选中</button>
+      </div>
+      <div id="list" class="list"></div>
+      <div id="empty" class="empty" hidden>还没有条目。在抖音网页版主动收藏一个视频后，条目会自动出现在这里。</div>
+    </section>
+
+    <!-- 视图：收藏夹导入 -->
+    <section id="viewCollections" hidden>
+      <header class="topbar"><h2 class="view-title">收藏夹一键导入</h2></header>
+      <div class="panel">
+        <div class="panel-card">
+          <h3>怎么用</h3>
+          <ol class="steps">
+            <li>在 Edge/Chrome 打开你自己的抖音收藏夹页面，并滚动到想导入的位置。</li>
+            <li>点下面「扫描当前页」按钮——插件只读取<b>当前已经渲染出来</b>的收藏卡片。</li>
+            <li>导入结果会自动去重（同一个视频只存一条）。</li>
+          </ol>
+          <div class="notice">
+            合规边界：只读取你自己页面上已渲染的内容；<b>不</b>自动翻页、<b>不</b>构造接口请求、
+            <b>不</b>绕过登录；登录墙后的内容需你自己先打开。
+          </div>
+          <div class="actions">
+            <button id="btnScanCollections" class="btn-primary">扫描当前页收藏</button>
+            <button id="btnOpenDouyin" class="ghost">打开抖音收藏夹</button>
+          </div>
+          <div id="importResult" class="import-result" hidden></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 视图：API 设置 -->
+    <section id="viewSettings" hidden>
+      <header class="topbar"><h2 class="view-title">API 与增强设置</h2></header>
+      <div class="panel">
+        <div class="panel-card">
+          <h3>整理模式</h3>
+          <div class="mode-grid">
+            <label class="mode-opt">
+              <input type="radio" name="mode" value="local" checked>
+              <span><b>纯本地（推荐）</b><br>零外发，规则化整理。默认模式。</span>
+            </label>
+            <label class="mode-opt">
+              <input type="radio" name="mode" value="llm">
+              <span><b>LLM 整理</b><br>把可见文本发给你自配的模型，生成更好的摘要/知识点/标签/笔记。</span>
+            </label>
+            <label class="mode-opt">
+              <input type="radio" name="mode" value="vision">
+              <span><b>深度整理</b><br>在 LLM 基础上附带页面字幕/描述做更完整整理；仍不下载视频文件。</span>
+            </label>
+          </div>
+          <div class="notice warn">
+            选择 LLM / 深度整理后，收藏视频的<b>标题、描述、作者、话题、字幕等可见文本</b>会发送给你在下方填写的 API 服务。
+            插件默认<b>不开启</b>外发，Key 只保存在本机，不会上传到任何地方。
+          </div>
+        </div>
+
+        <div class="panel-card" id="apiFields">
+          <h3>API 配置（兼容 OpenAI Chat Completions）</h3>
+          <div class="form-grid">
+            <label>服务商（选预设只自动填「接口地址」，不再固定模型名）
+              <select id="apiPreset">
+                <option value="deepseek">DeepSeek</option>
+                <option value="qwen">通义千问（阿里云百炼）</option>
+                <option value="openai">OpenAI</option>
+                <option value="custom">自定义（OpenAI 兼容）</option>
+              </select>
+            </label>
+            <label>模型名（可从下方拉取的列表选，也可自由填写）
+              <input id="apiModel" type="text" list="apiModelList" placeholder="点「拉取模型列表」获取，或手填">
+              <datalist id="apiModelList"></datalist>
+            </label>
+            <label>接口地址（可只填根域名，插件自动补全路径）
+              <input id="apiEndpoint" type="text" placeholder="https://api.deepseek.com">
+            </label>
+            <label>API Key
+              <input id="apiKey" type="password" placeholder="sk-...（仅存本机）" autocomplete="off">
+            </label>
+            <label>温度（0=最稳定，1=较发散；整理建议 0~0.3）
+              <input id="apiTemp" type="number" min="0" max="1" step="0.1" value="0.2">
+            </label>
+          </div>
+          <div class="notice">
+            模型名<b>不固定</b>：服务商随时上线新版本（如 V4.1）或退役旧别名，且展示名与调用 ID 可能不同。
+            点「拉取模型列表」从你自己的 Key 实时获取 <code>GET /models</code> 结果，选一个即可；也可直接手填。
+          </div>
+          <div class="actions">
+            <button id="btnFetchModels" class="ghost">拉取模型列表</button>
+            <button id="btnTestApi" class="ghost">测试连接</button>
+            <button id="btnSaveApi" class="btn-primary">保存配置</button>
+          </div>
+          <div id="apiStatus" class="api-status" hidden></div>
+        </div>
+
+        <div class="panel-card">
+          <h3>已有条目的 AI 整理</h3>
+          <p class="hint">配置好 API 后，可对已入库的条目补充 AI 整理（不会覆盖你手动填的内容）。</p>
+          <div class="actions">
+            <button id="btnEnhanceAll" class="ghost">整理全部条目</button>
+          </div>
+          <div id="enhanceStatus" class="api-status" hidden></div>
+        </div>
+
+        <div class="panel-card">
+          <h3>补充材料与深度整理（v2.3.0）</h3>
+          <p class="hint">科普视频的核心内容在口播与画面里，页面 DOM 没有。请在条目详情里粘贴字幕 / 文案，或导入 .srt / .vtt / .txt，再点「深度整理」。</p>
+          <div class="notice">
+            补充材料只存本机；开启 LLM / 深度整理后，<b>这些文本会随页面可见文本一起</b>发给你自配的模型。
+            插件<b>不下载视频、不做 ASR / OCR</b>；没有补充材料的条目会被跳过，不会被包装成「已整理」。
+            未配置 API 时走纯本地规则兜底（零外发），但只做句子切分与术语候选，<b>不会编造核心结论</b>。
+          </div>
+          <div class="actions">
+            <button id="btnDeepAll" class="btn-primary">整理全部有补充材料的条目</button>
+          </div>
+          <div id="deepStatus" class="api-status" hidden></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <section id="detail" class="drawer" hidden>
+    <div class="drawer-hd">
+      <div class="drawer-title">知识条目详情</div>
+      <button id="btnDeepOne" class="btn-primary">深度整理本条</button>
+      <button id="btnEnhanceOne" class="ghost">AI 整理本条</button>
+      <button id="closeDetail" class="ghost">关闭</button>
+    </div>
+    <div id="detailBody" class="drawer-body"></div>
+  </section>
+
+  <div id="diagPanel" class="modal" hidden>
+    <div class="modal-card">
+      <div class="modal-hd">
+        <b>诊断信息</b>
+        <button id="closeDiag" class="ghost">关闭</button>
+      </div>
+      <div id="diagBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script type="module" src="dashboard.js"></script>
+</body>
+</html>
